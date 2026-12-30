@@ -1,7 +1,7 @@
 {
   "id": "frame-2",
   "sourceFile": "4a8913d0-c90f-4932-aa36-76fd055fb633.jpg",
-  "preprocess": "centre crop to a square; not undistorted; depth smoothed (bilateral), albedo detail from the photo",
+  "preprocess": "center crop to a square; not undistorted; depth smoothed (bilateral), albedo detail from the photo",
   "depth": {
     "width": 288,
     "height": 288

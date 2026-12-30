@@ -5,7 +5,7 @@ import { backproject, buildSurface } from '../src/geometry';
 
 const K = { fx: 0.6423, fy: 0.6401, cx: 0.4824, cy: 0.5298 };
 
-/** 3D point -> normalised image coordinates, through the three.js camera (square viewport). */
+/** 3D point -> normalized image coordinates, through the three.js camera (square viewport). */
 function project(cam: PinholeCamera, p: [number, number, number]) {
   const v = new Vector3(...p).project(cam);
   return [(v.x + 1) / 2, (1 - v.y) / 2];
@@ -23,7 +23,7 @@ describe('back-projection', () => {
     }
   });
 
-  it('keeps the photo centred and square in a wide viewport', () => {
+  it('keeps the photo centered and square in a wide viewport', () => {
     const wide = new PinholeCamera(50, 2, 0.01, 100);
     wide.setIntrinsics(K);
     expect(project(wide, backproject(0, 0.5, 1, K))[0]).toBeCloseTo(0.25, 5);

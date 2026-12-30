@@ -1,13 +1,13 @@
 import { PerspectiveCamera } from 'three';
 
-/** Pinhole intrinsics, normalised by image width/height (same convention as K in SEAMLESS). */
+/** Pinhole intrinsics, normalized by image width/height (same convention as K in SEAMLESS). */
 export interface Intrinsics { fx: number; fy: number; cx: number; cy: number }
 
 /**
  * A three.js camera whose frustum is built from fx, fy, cx, cy instead of a field of view.
  *
  * PerspectiveCamera assumes the optical axis passes through the middle of the screen. A real camera
- * has a principal point (cx, cy) that is slightly off-centre, so the frustum must be asymmetric.
+ * has a principal point (cx, cy) that is slightly off-center, so the frustum must be asymmetric.
  * With this camera at the origin, the back-projected surface lands exactly on the input photo.
  */
 export class PinholeCamera extends PerspectiveCamera {

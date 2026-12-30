@@ -58,8 +58,8 @@ export function createInspectMaterial() {
           float band = abs(fract(t * 12.0) - 0.5) / fwidth(t * 12.0);      // iso-depth lines
           color = ramp(t) * mix(0.55, 1.0, smoothstep(0.4, 1.2, band));
         } else if (uMode == 3) {
-          float grey = dot(texture2D(uInput, vUv).rgb, vec3(0.2126, 0.7152, 0.0722));
-          color = mix(vec3(grey * 0.35), uHighlight, texture2D(uMask, vUv).r);
+          float gray = dot(texture2D(uInput, vUv).rgb, vec3(0.2126, 0.7152, 0.0722));
+          color = mix(vec3(gray * 0.35), uHighlight, texture2D(uMask, vUv).r);
         } else {                                                            // Lambert, used by the points
           vec3 L = uLight - vWorld;
           float d = length(L);

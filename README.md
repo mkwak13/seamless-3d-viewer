@@ -1,96 +1,95 @@
 # SEAMLESS 3D Viewer
 
-내시경 사진 한 장을 3D 표면으로 복원하고, 원래 조명과 반사광을 줄인 고유색(albedo) 위에 가상 조명을 새로 비추는 웹 뷰어입니다.
-Rebuilds one endoscopy photo as a 3D surface in the browser and lights its albedo again.
+A web viewer that rebuilds one endoscopy photo as a 3D surface and shines a virtual lamp on it. The lamp lights the tissue's own color (albedo), with the original lighting and highlights reduced.
 
-**[뷰어 열기 / Open the viewer](https://mkwak13.github.io/seamless-3d-viewer/)**
+**[Open the viewer](https://mkwak13.github.io/seamless-3d-viewer/)**
 
-깊이, albedo, 반사광 mask는 [SEAMLESS](https://github.com/mkwak13/SEAMLESS)(심사 중인 연구)의 추론 코드와 학습된 가중치로 계산했습니다.
+![The virtual lamp placed deep inside](docs/screenshot-inside.png)
 
-![전등을 안쪽에 둔 화면](docs/screenshot-inside.png)
+Depth, albedo and the specular mask come from the inference code and trained weights of [SEAMLESS](https://github.com/mkwak13/SEAMLESS), my research project (under review).
 
-## 기능
+## Features
 
-- 깊이 맵을 `fx, fy, cx, cy`로 역투영한 메시와 포인트 클라우드
-- 원본, albedo, 깊이, 반사광 mask 전환 (GLSL 셰이더 직접 작성)
-- 화면에서 끌어 옮기는 가상 전등, 세기와 거칠기 조절, 그림자, 원본과 나란히 보기
-- 깊이 과장, 경계 절단 기준, 메시 간격 조절, FPS 표시
+- Mesh and point cloud, back-projected from the depth map with `fx, fy, cx, cy`
+- Switch between photo, albedo, depth and specular mask (hand-written GLSL)
+- A virtual lamp you can drag, with intensity, roughness and shadows, side by side with the photo
+- Controls for depth exaggeration, edge cutting and mesh spacing, plus an FPS counter
 
-## 실행
+## Run
 
 ```bash
 npm install
 npm run dev
-npm test          # 좌표 변환과 메시 단위 테스트
-npm run build && npm run verify   # 입력 사진과 픽셀 비교 (Chrome 필요)
+npm test                          # unit tests for coordinates and mesh
+npm run build && npm run verify   # pixel comparison with the photo (needs Chrome)
 ```
 
-## 구조
+## Code
 
-| 파일 | 역할 |
+| File | Role |
 |---|---|
-| `src/camera.ts` | `fx, fy, cx, cy`로 비대칭 투영 행렬을 만드는 카메라 |
-| `src/geometry.ts` | 역투영, 삼각형 생성, 깊이 경계 절단 |
-| `src/shader.ts` | 텍스처, 깊이 컬러맵, 반사광 강조 셰이더 |
-| `src/viewer.ts` | 장면, 조명, 렌더링, 조명 드래그 |
-| `tools/prepare_assets.py` | SEAMLESS 추론 결과를 뷰어용 파일로 변환 |
+| `src/camera.ts` | Camera with an off-center projection matrix built from `fx, fy, cx, cy` |
+| `src/geometry.ts` | Back-projection, triangles, cutting at depth edges |
+| `src/shader.ts` | Shader for textures, depth colors and specular highlighting |
+| `src/viewer.ts` | Scene, lighting, rendering, lamp dragging |
+| `tools/prepare_assets.py` | Runs SEAMLESS and writes the files the viewer loads |
 
-깊이는 Float32 바이너리로 불러옵니다. 브라우저 canvas는 16비트 PNG를 8비트로 줄여 읽기 때문입니다.
+Depth is loaded as a Float32 binary, because a browser canvas reduces a 16-bit PNG to 8 bits.
 
-## 화면 표시를 위한 후처리
+## Processing for display
 
-SEAMLESS의 출력을 그대로 쓰지 않고 아래 두 단계를 거칩니다. 연구 결과가 아니라 보기 좋게 만드는 처리입니다.
+The viewer does not show raw SEAMLESS output. These steps are for display and are not research results.
 
-- **깊이**: 로그 깊이에 양방향(bilateral) 필터를 적용합니다. 조명을 비추면 도드라지는 잔 요철을 줄이고 큰 경계는 남깁니다. 조명 계산에 쓰는 법선도 이웃끼리 평균을 냅니다.
-- **albedo**: 네트워크 출력은 288x288입니다. 세부 무늬는 원본 사진의 밝기에서 가져오고, 남은 반사광 자리는 주변 색으로 채웁니다. 그래서 화면의 albedo는 네트워크 출력보다 세밀해 보입니다.
+- **Depth**: a bilateral filter on log depth removes small ripples that lighting would exaggerate, while keeping large edges. The normals used for lighting are also averaged with their neighbors.
+- **Albedo**: the network output is 288x288. Fine detail is taken from the brightness of the photo, and leftover highlights are filled with nearby color. The albedo therefore looks sharper here than the network output.
 
-## 성능
+## Performance
 
-- 정점 버퍼는 형태가 바뀔 때만 다시 만들고, 셰이더 uniform만 매 프레임 바꿉니다.
-- 점 조명의 그림자는 장면을 여섯 번 그려야 하므로, 전등이나 형태가 바뀔 때만 갱신합니다.
-- 화면 픽셀 비율은 2로 제한합니다.
+- Vertex buffers are rebuilt only when the shape changes. Each frame updates only uniforms.
+- A point light needs six passes for its shadow, so the shadow is redrawn only when the lamp or the shape changes.
+- The device pixel ratio is capped at 2.
 
-측정값: NVIDIA GeForce RTX 2070, Windows, Claude 데스크톱 앱의 내장 브라우저, 664x768 화면, 전등이 움직이며 그림자를 매 프레임 갱신하는 상태. FPS는 화면 주사율(60 Hz)에서 멈춥니다.
+Measured on an NVIDIA GeForce RTX 2070 (Windows) in the Claude desktop app's built-in browser, with a 664x768 canvas and a moving lamp, so the shadow is redrawn every frame. FPS is limited by the 60 Hz display.
 
-| 메시 간격 | 삼각형 | FPS | 한 프레임 렌더링 | 메시 재생성 |
+| Mesh spacing | Triangles | FPS | Render time per frame | Mesh rebuild |
 |---|---|---|---|---|
 | 1 px | 160,604 | 60 | 2.3 ms | 126 ms |
 | 2 px | 40,452 | 59 | 2.0 ms | 31 ms |
 | 4 px | 10,140 | 59 | 1.9 ms | 25 ms |
 
-## 역투영 검증
+## Checking the back-projection
 
-원래 카메라 위치에서 렌더링한 528x528 화면을 입력 사진과 비교했습니다. "가장 잘 맞는 이동량"은 화면을 상하좌우 3픽셀까지 옮겨 보며 오차가 가장 작은 위치를 찾은 값입니다.
+The surface is rendered at 528x528 from the original camera position and compared with the input photo. "Best shift" is the offset, searched up to 3 pixels in each direction, that gives the smallest error.
 
-| 프레임 | 조건 | 평균 절대 오차 (0-255) | PSNR (dB) | 표면이 덮은 화면 | 가장 잘 맞는 이동량 (px) |
+| Frame | Setting | Mean absolute error (0-255) | PSNR (dB) | Screen covered | Best shift (px) |
 |---|---|---|---|---|---|
-| 1 | 기본 | 1.33 | 42.6 | 96.6% | 0, 0 |
-| 2 | 기본 | 0.96 | 42.6 | 95.5% | 0, 0 |
-| 3 | 기본 | 1.66 | 39.8 | 95.6% | 0, 0 |
-| 1 | 대조군: cx를 2px 이동 | 5.53 | 26.6 | 96.4% | -2, 0 |
-| 2 | 대조군: cx를 2px 이동 | 4.53 | 30.5 | 95.4% | -2, 0 |
-| 3 | 대조군: cx를 2px 이동 | 6.90 | 27.0 | 95.5% | -2, 0 |
+| 1 | Default | 1.33 | 42.6 | 96.6% | 0, 0 |
+| 2 | Default | 0.96 | 42.6 | 95.5% | 0, 0 |
+| 3 | Default | 1.66 | 39.8 | 95.6% | 0, 0 |
+| 1 | Control: cx moved by 2 px | 5.53 | 26.6 | 96.4% | -2, 0 |
+| 2 | Control: cx moved by 2 px | 4.53 | 30.5 | 95.4% | -2, 0 |
+| 3 | Control: cx moved by 2 px | 6.90 | 27.0 | 95.5% | -2, 0 |
 
-![입력, 렌더링, 차이(8배 강조)](docs/reprojection-1.png)
+![Input, render, and difference (8x)](docs/reprojection-1.png)
 
-- 오차는 표면이 그려진 픽셀에서만 계산했습니다. 나머지는 내시경 시야 밖이거나 깊이 경계에서 잘라 낸 부분입니다. 검증에 쓴 사진은 후처리하지 않은 원본입니다.
-- 이 시험은 좌표 변환과 투영 행렬이 맞는지 확인합니다. **깊이 자체가 정확한지는 확인하지 못합니다.** 점이 시선을 따라 움직이면 원래 카메라에서는 같은 픽셀에 보이기 때문입니다. 깊이 과장을 2배로 해도 PSNR 차이는 0.1 dB 이하입니다.
+- Errors are computed only where the surface is drawn. The rest is outside the endoscope's field of view or was cut at a depth edge. The comparison uses the photo without the display processing above.
+- This checks the coordinate conversion and the projection matrix. **It does not show that the depth is accurate**: a point that slides along its viewing ray stays on the same pixel. Doubling the depth exaggeration changes PSNR by no more than 0.1 dB.
 
-## 한계
+## Limitations
 
-- 깊이는 실제 거리가 아니라 중앙값을 1로 둔 상대 값입니다.
-- HyperKvasir는 카메라 파라미터를 제공하지 않습니다. SEAMLESS 학습에 쓴 C3VD 평균값을 사용했고, 이 프레임들은 렌즈 왜곡을 보정하지 않았습니다. 따라서 3D 형태는 근사입니다.
-- 가상 조명은 직접 닿는 빛만 계산합니다. 벽끼리 반사되는 빛이 없어 실제보다 명암이 강하고, 가까운 벽이 하얗게 날아가지 않도록 감쇠식에 전등 크기를 더했습니다(`1 / (d² + 0.3²)`).
-- 원래 조명의 밝기는 albedo에 일부 남아 있고, mask는 날카로운 경계도 일부 포함합니다.
-- 휴대폰에서의 FPS는 아직 측정하지 않았습니다. 화면 배치는 390x844 크기의 모바일 에뮬레이션으로만 확인했습니다.
-- 의료 목적으로 쓸 수 없습니다.
+- Depth is relative, with the median set to 1. It is not a real distance.
+- HyperKvasir provides no camera parameters. The viewer uses the mean C3VD values used to train SEAMLESS, and these frames are not undistorted, so the 3D shape is approximate.
+- Only direct light is computed. Without light bouncing between the walls, contrast is stronger than in reality. The falloff, `1 / (d² + 0.3²)`, includes a lamp size so that nearby walls do not blow out.
+- Some of the original lighting remains in the albedo, and the mask also picks up some sharp edges.
+- FPS has not been measured on a phone. The mobile layout was checked only in a 390x844 emulated viewport.
+- Not for medical use.
 
-## AI 도구 사용
+## Use of AI tools
 
-코드, 테스트, 이 문서의 초안은 AI 코딩 도구(Claude)로 작성했습니다. 기반이 되는 SEAMLESS 연구는 제 연구입니다. 위 표의 값은 `npm run verify`를 실행해 얻었습니다.
+The code, the tests and the first draft of this document were written with an AI coding tool (Claude). The underlying SEAMLESS research is my own. The numbers in the back-projection table come from running `npm run verify`.
 
-## 데이터와 라이선스
+## Data and license
 
-이미지: HyperKvasir (Borgli et al., *Scientific Data* 7, 283, 2020, [doi:10.1038/s41597-020-00622-y](https://doi.org/10.1038/s41597-020-00622-y)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 정사각형으로 자르고 SEAMLESS로 깊이, albedo, mask를 추정한 뒤 위의 후처리를 했습니다. 원본 파일 이름은 각 `meta.json`에 있습니다.
+Images: HyperKvasir (Borgli et al., *Scientific Data* 7, 283, 2020, [doi:10.1038/s41597-020-00622-y](https://doi.org/10.1038/s41597-020-00622-y)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cropped to a square, depth, albedo and mask were estimated with SEAMLESS, and the display processing above was applied. Original file names are in each `meta.json`.
 
-SEAMLESS 코드는 이 저장소에 포함하지 않으며, 비상업적 용도만 허용하는 별도 라이선스를 따릅니다.
+SEAMLESS code is not included here. It has its own license, which allows non-commercial use only.

@@ -34,7 +34,7 @@ function samples(n: number, stride: number): number[] {
 
 /**
  * Turn a depth map into a triangle grid.
- * @param maxJump largest allowed depth ratio between neighbouring *pixels*, e.g. 0.05 = 5 %.
+ * @param maxJump largest allowed depth ratio between neighboring *pixels*, e.g. 0.05 = 5 %.
  *   A triangle whose corners differ by more is dropped instead of being stretched across the gap.
  *   A ratio (not a difference) is used because relative depth has no unit.
  */
@@ -49,7 +49,7 @@ export function buildSurface(d: DepthMap, k: Intrinsics, opt: { stride: number; 
   let i = 0;
   for (const y of ys) for (const x of xs) {
     const z = d.data[y * d.width + x];
-    const u = (x + 0.5) / d.width; // pixel centre
+    const u = (x + 0.5) / d.width; // pixel center
     const v = (y + 0.5) / d.height;
     positions.set(backproject(u, v, exaggerate(Math.abs(z), opt.exaggeration), k), i * 3);
     uvs.set([u, 1 - v], i * 2); // texture v points up

@@ -3,7 +3,7 @@
     python tools/prepare_assets.py --seamless <SEAMLESS repo> --weights <weights_19 folder> \
         --out public/samples polyp-fold=path/to/frame.jpg [more id=path ...]
 
-Per sample: input.jpg, albedo.jpg, mask.png (grey), depth.bin, meta.json.
+Per sample: input.jpg, albedo.jpg, mask.png (gray), depth.bin, meta.json.
 depth.bin is little-endian float32, row by row, divided by its median. Negative values mark pixels
 outside the endoscope's field of view (the magnitude is still the predicted depth).
 
@@ -26,7 +26,7 @@ a = p.parse_args()
 sys.path.insert(0, a.seamless)
 from inference import load_model, preprocess_image, infer_depth  # noqa: E402
 
-# mean C3VD intrinsics normalised by image size, copied from datasets/HK_dataset.py
+# mean C3VD intrinsics normalized by image size, copied from datasets/HK_dataset.py
 K = dict(fx=0.6423119966210151, fy=0.6401273085242651, cx=0.4824200466376491, cy=0.5298353978680292)
 
 
@@ -63,8 +63,8 @@ def full_size_albedo(photo, albedo, mask):
     clean = fill(photo)
     s = n / albedo.shape[0] * 1.6
     base = cv2.GaussianBlur(fill(up(albedo)), (0, 0), s)
-    grey = cv2.bilateralFilter(clean.mean(2), 0, 0.03, 1.5)  # brightness only: colour noise in dark areas would be amplified
-    detail = (grey + 0.06) / (cv2.GaussianBlur(grey, (0, 0), s) + 0.06)
+    gray = cv2.bilateralFilter(clean.mean(2), 0, 0.03, 1.5)  # brightness only: color noise in dark areas would be amplified
+    detail = (gray + 0.06) / (cv2.GaussianBlur(gray, (0, 0), s) + 0.06)
     return np.clip(base * np.clip(detail, 0.6, 1.4)[..., None], 0, 1)
 
 
@@ -93,7 +93,7 @@ for item in a.samples:
     json.dump({
         "id": sid,
         "sourceFile": os.path.basename(path),
-        "preprocess": "centre crop to a square; not undistorted; depth smoothed (bilateral), albedo detail from the photo",
+        "preprocess": "center crop to a square; not undistorted; depth smoothed (bilateral), albedo detail from the photo",
         "depth": {"width": depth.shape[1], "height": depth.shape[0]},
         "intrinsics": K,
     }, open(os.path.join(out, "meta.json"), "w"), ensure_ascii=False, indent=2)

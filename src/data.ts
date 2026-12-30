@@ -30,7 +30,7 @@ export async function loadSample(id: string): Promise<Sample> {
   const meta: SampleMeta = await (await get(`${id}/meta.json`)).json();
   const tex = async (name: string, color: boolean) => {
     const t = await new TextureLoader().loadAsync(url(`${id}/${name}`));
-    t.colorSpace = color ? SRGBColorSpace : NoColorSpace; // the mask is data, not a colour
+    t.colorSpace = color ? SRGBColorSpace : NoColorSpace; // the mask is data, not a color
     t.anisotropy = 4;
     return t;
   };

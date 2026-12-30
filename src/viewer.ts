@@ -35,7 +35,7 @@ function smoothNormals(g: BufferGeometry, w: number, passes: number) {
     for (let i = step; i < count - step; i++) {
       if (step === 1 && (i % w === 0 || i % w === w - 1)) continue;
       const a = i * 3, b = (i - step) * 3, c = (i + step) * 3;
-      // skip neighbours that point elsewhere: that is a real edge, not noise
+      // skip neighbors that point elsewhere: that is a real edge, not noise
       const wb = src[a] * src[b] + src[a + 1] * src[b + 1] + src[a + 2] * src[b + 2] > 0.5 ? 1 : 0;
       const wc = src[a] * src[c] + src[a + 1] * src[c + 1] + src[a + 2] * src[c + 2] > 0.5 ? 1 : 0;
       for (let k = 0; k < 3; k++) n[a + k] = src[a + k] + wb * src[b + k] + wc * src[c + k];
