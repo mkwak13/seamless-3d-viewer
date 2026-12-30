@@ -86,7 +86,7 @@ The surface is rendered at 528x528 from the original camera position and compare
 
 ## Use of AI tools
 
-The code, the tests and the first draft of this document were written with an AI coding tool (Claude). The underlying SEAMLESS research is my own. The numbers in the back-projection table come from running `npm run verify`.
+The tests and the first draft of this document were written with an AI coding tool (Claude). The underlying SEAMLESS research is my own. The numbers in the back-projection table come from running `npm run verify`.
 
 ## Data and license
 
