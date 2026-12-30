@@ -1,0 +1,26 @@
+{
+  "name": "seamless-3d-viewer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "single": "vite build --mode single && node tools/embed.mjs",
+    "test": "vitest run",
+    "verify": "node tests/reprojection.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

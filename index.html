@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SEAMLESS 3D Viewer</title>
+  <meta name="description" content="Rebuild one endoscopy photo as a 3D surface and light it again in the browser." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1317'/%3E%3Cpath d='M5 21 12 9l6 8 4-5 5 9z' fill='%234fd1dc'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <main id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D surface. Drag to rotate, scroll to zoom"></canvas>
+    <div id="tags" hidden><span>Original photo</span><span>Current view</span></div>
+    <div id="lamp" hidden><i id="lampArrow"></i><span>Virtual lamp</span></div>
+    <div id="readout"><b id="fps">--</b> FPS<span id="stats"></span></div>
+    <p id="hint">Drag: rotate / Wheel: zoom / Right-drag: pan / Drag the lamp: move the light</p>
+    <p id="error" role="alert" hidden></p>
+  </main>
+
+  <aside>
+    <header>
+      <h1>SEAMLESS 3D Viewer</h1>
+    </header>
+    <p class="lead">Rebuilds one endoscopy photo as a 3D surface, then lights its intrinsic color again.</p>
+
+    <section>
+      <h2>Endoscopy frame</h2>
+      <div class="thumbs" id="samples"></div>
+    </section>
+
+    <section>
+      <h2>Shown on the surface</h2>
+      <div class="seg" id="modes" role="group"></div>
+      <p class="note" id="modeNote"></p>
+      <div class="row">
+        <div class="seg" id="shape" role="group"></div>
+        <button id="home" type="button">Original camera</button>
+      </div>
+      <label class="check"><input type="checkbox" id="compare" /><span>Side by side with the photo</span></label>
+    </section>
+
+    <section id="lightBox">
+      <h2>Lamp</h2>
+      <p class="note">Drag the virtual lamp in the view, or use the sliders.</p>
+      <div class="row"><button id="lampOut" type="button">Lamp at entrance</button><button id="lampIn" type="button">Lamp deep inside</button></div>
+      <label class="check"><input type="checkbox" id="sweep" /><span>Move the lamp automatically</span></label>
+      <div class="sliders" data-group="light"></div>
+    </section>
+
+    <section>
+      <h2>Shape</h2>
+      <div class="sliders" data-group="geometry"></div>
+      <p class="note">Depth is relative, not millimeters: the median depth is set to 1.</p>
+    </section>
+
+    <footer>
+      <p><a href="https://github.com/mkwak13/SEAMLESS">SEAMLESS research code</a> <a href="https://mkwak13.github.io">Author</a></p>
+      <p>Images: HyperKvasir, cropped to a square; depth, albedo and specular mask estimated with SEAMLESS. Not for medical use.</p>
+      <p><a href="https://doi.org/10.1038/s41597-020-00622-y">Borgli et al., Sci Data 2020</a> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </footer>
+  </aside>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

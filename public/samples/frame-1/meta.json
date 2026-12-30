@@ -1,0 +1,15 @@
+{
+  "id": "frame-1",
+  "sourceFile": "9035c364-38ac-4298-a8c3-54b393e7d4c0.jpg",
+  "preprocess": "centre crop to a square; not undistorted; depth smoothed (bilateral), albedo detail from the photo",
+  "depth": {
+    "width": 288,
+    "height": 288
+  },
+  "intrinsics": {
+    "fx": 0.6423119966210151,
+    "fy": 0.6401273085242651,
+    "cx": 0.4824200466376491,
+    "cy": 0.5298353978680292
+  }
+}
