@@ -84,6 +84,10 @@ The surface is rendered at 528x528 from the original camera position and compare
 - FPS has not been measured on a phone. The mobile layout was checked only in a 390x844 emulated viewport.
 - Not for medical use.
 
+## Use of AI tools
+
+The code, the tests and the first draft of this document were written with an AI coding tool (Claude). The underlying SEAMLESS research is my own. The numbers in the back-projection table come from running `npm run verify`.
+
 ## Data and license
 
 Images: HyperKvasir (Borgli et al., *Scientific Data* 7, 283, 2020, [doi:10.1038/s41597-020-00622-y](https://doi.org/10.1038/s41597-020-00622-y)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cropped to a square, depth, albedo and mask were estimated with SEAMLESS, and the display processing above was applied. Original file names are in each `meta.json`.
